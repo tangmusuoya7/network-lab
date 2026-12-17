@@ -79,11 +79,11 @@ main,header>div{width:min(91%,570px)}header>div{height:auto;flex-wrap:wrap;paddi
 @media(max-width:350px){.title button{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){section{animation:appear .32s var(--ease)}@keyframes appear{from{opacity:.3;transform:translateY(5px)}}}
 @media(min-width:386px) and (max-width:430px){h1{font-size:10vw}}
-</style>
+#diag:not(:empty){margin-top:12px;font-size:12px;overflow-wrap:anywhere}#lat .row:last-of-type{flex-wrap:wrap;gap:5px}</style>
 <header><div><a class="brand" href="/" aria-label="返回 Tang 个人空间">Tang<span>.</span></a><nav><button class=on data-i="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z">网络概览</button><button data-i="M2 12h5l3-9 5 18 3-9h4">延迟测试</button><button data-i="M3 11a9 9 0 1 1 2 7 M3 4v7h6 M12 7v5l4 2">历史记录</button></nav><div class=top><small id=status></small><button id=theme aria-label="切换明暗模式"><svg class=moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 13a9 9 0 1 1-10-10A7 7 0 0 0 21 13Z"/></svg><svg class=sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div></div></header>
 <main><div class="row title"><div class=name><h1>NetScope<span>.</span></h1><div class=legend>网络实验室</div></div><div class=row><button class=soft id=search data-i="M17 17l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0">查 IP</button><button id=refresh class=blue data-i="M21 10a9 9 0 1 0-1 7 M21 3v7h-7">一键检测</button></div></div>
 <section class=hero id=hero><canvas id=earth width=1200 height=700 aria-hidden=true></canvas><div class=info><small id=label>当前公网 IP</small>　<span class=tag id=version>自动识别</span><div class=iprow><strong id=ip>尚未检测</strong><button id=copy hidden aria-label="复制地址" data-i="M9 9h12v12H9z M5 15H3V3h12v2"></button></div><div class=details><div><small>地理位置</small><b id=loc>—</b></div><div><small>运营商 / 网络组织</small><b id=isp>—</b></div><div><small>自治系统</small><b id=asn>—</b></div></div><p id=note role=status>点击「一键检测」查看当前出口与连接质量。</p></div></section>
-<div class=grid id=panels><section id=lat><div class=row><h2 data-i="M2 12h5l3-9 5 18 3-9h4">网络延迟</h2><button class=link id=test>开始测试</button></div><div class=metric><div><small>平均延迟</small><b id=avg>—</b></div><div><small>抖动</small><b id=jitter>—</b></div><div><small>请求失败</small><b id=fail>—</b></div></div><canvas id=plot></canvas><div class=row><small>Cloudflare · HTTPS</small><small id=count>共 10 次采样</small></div></section>
+<div class=grid id=panels><section id=lat><div class=row><h2 data-i="M2 12h5l3-9 5 18 3-9h4">网络延迟</h2><button class=link id=test>开始测试</button></div><div class=metric><div><small>平均延迟</small><b id=avg>—</b></div><div><small>抖动</small><b id=jitter>—</b></div><div><small>请求失败</small><b id=fail>—</b></div></div><canvas id=plot></canvas><div class=row><small id=target>Cloudflare · HTTPS</small><small id=count>共 10 次采样</small></div><p id=diag role=status></p></section>
 <section id=risk><div class=row><h2 data-i="M12 2l9 4v6q-1 7-9 10-8-3-9-10V6z M8 12l3 3 5-6">IP 纯净度</h2><span class=tag id=level>待检测</span></div><div id=flags></div><small id=source>IPQuery · 风险分 0–100，越低越好。</small></section></div>
 <section id=more hidden><h2>站点响应时间</h2><p>每站请求 3 次，显示成功请求的中位数。跨域请求只测响应时间，无法判断登录或服务可用性。</p><div id=sites></div></section>
 <section id=records hidden><div class=row><h2>出口 IP 记录</h2><button id=clear class=link>清空记录</button></div><p>仅在此浏览器保留最近 30 次出口检测。</p><div id=logs></div></section>
@@ -185,7 +185,7 @@ function flags(d,state='待检测'){
  }
  $('source').textContent=valid?'IPQuery · 分数越高，风险越高。机房标记本身不加分。':d?'风险服务未返回评分，无法判断风险。':state==='查询失败'?'未取得风险数据，请稍后重试。':'IPQuery · 风险分 0–100，越低越好。'
 }flags()
-async function request(url,opaque=false){let s=new AbortController,t=setTimeout(()=>s.abort(),opaque?3500:6000);try{let r=await fetch(url,{cache:'no-store',mode:opaque?'no-cors':'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:s.signal});if(opaque)return;if(!r.ok)throw Error();let d=await r.json();if(!d.ip||d.error)throw Error();return d}finally{clearTimeout(t)}}
+async function request(url,opaque=false){let s=new AbortController,t=setTimeout(()=>s.abort(),opaque?8000:6000);try{let r=await fetch(url,{cache:'no-store',mode:opaque?'no-cors':'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:s.signal});if(opaque)return;if(!r.ok)throw Error();let d=await r.json();if(!d.ip||d.error)throw Error();return d}finally{clearTimeout(t)}}
 let loading=false,running=false
 function lock(){motion();$('refresh').lastChild.nodeValue=(running||loading)?'检测中':'一键检测';$('refresh').disabled=loading||running;$('search').disabled=loading;$('test').disabled=running}
 function canonical(ip){return ip.includes(':')?new URL('https://['+ip+']/').hostname:ip}
@@ -216,15 +216,80 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ip').text
 $('search').onclick=()=>{$('err').textContent='';$('dlg').showModal()}
 $('form').onsubmit=e=>{e.preventDefault();let q=$('query').value.trim();try{if(q.includes(':')){if(!/^[0-9a-f:.]+$/i.test(q))throw Error();new URL('https://['+q+']/')}else if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(q)||q.split('.').some(x=>+x>255))throw Error()}catch{$('err').textContent='请检查 IP 地址格式';return}$('dlg').close();tab(0);lookup(q)}
 let samples=[]
-function plot(){if(!hero.hidden)ribbon();let el=$('plot'),w=el.clientWidth;if(!w)return;el.width=w*2;el.height=250;let c=el.getContext('2d');c.scale(2,2);let max=Math.max(100,Math.ceil(Math.max(...samples)/50)*50);c.font='11px Arial';c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--sub');c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--line');c.setLineDash([4,4]);for(let i=0;i<5;i++){let y=11+i*25;c.fillText(Math.round(max*(4-i)/4),0,y+4);c.beginPath();c.moveTo(36,y);c.lineTo(w,y);c.stroke()}c.setLineDash([]);if(!samples.length){c.textAlign='center';c.fillText('开始测试后显示实时曲线',w/2+12,49);return}
-samples.forEach((v,i)=>{let x=40+i*(w-48)/9,y=110-v*98/max;c.fillStyle=v===null?'#768584':'#5689ff';if(i&&samples[i-1]!=null&&v!=null){c.save();let g=c.createLinearGradient(0,10,0,110);g.addColorStop(0,'#447bff5c');g.addColorStop(1,'#467fff04');c.fillStyle=g;c.beginPath();c.moveTo(x-(w-48)/9,110);c.lineTo(x-(w-48)/9,110-samples[i-1]*98/max);c.lineTo(x,y);c.lineTo(x,110);c.fill();c.restore();c.strokeStyle=c.fillStyle;c.lineWidth=2.5;c.beginPath();c.moveTo(x-(w-48)/9,110-samples[i-1]*98/max);c.lineTo(x,y);c.stroke()}c.beginPath();c.arc(x,y,3.5,0,7);c.fill()})}
+function plot(){if(!hero.hidden)ribbon();let el=$('plot'),w=el.clientWidth;if(!w)return;el.width=w*2;el.height=250;let c=el.getContext('2d');c.scale(2,2);let max=Math.max(100,Math.ceil(Math.max(...samples)/50)*50);c.font='11px Arial';c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--sub');c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--line');c.setLineDash([4,4]);for(let i=0;i<5;i++){let y=11+i*25;c.fillText(Math.round(max*(4-i)/4),0,y+4);c.beginPath();c.moveTo(36,y);c.lineTo(w,y);c.stroke()}c.setLineDash([]);if(!samples.some(Number.isFinite)){c.textAlign='center';c.fillText(running?'正在等待响应…':$('diag').textContent?'未取得有效样本':'开始测试后显示实时曲线',w/2+12,49);return}
+samples.forEach((v,i)=>{if(v===null)return;let x=40+i*(w-48)/9,y=110-v*98/max;c.fillStyle=v===null?'#768584':'#5689ff';if(i&&samples[i-1]!=null&&v!=null){c.save();let g=c.createLinearGradient(0,10,0,110);g.addColorStop(0,'#447bff5c');g.addColorStop(1,'#467fff04');c.fillStyle=g;c.beginPath();c.moveTo(x-(w-48)/9,110);c.lineTo(x-(w-48)/9,110-samples[i-1]*98/max);c.lineTo(x,y);c.lineTo(x,110);c.fill();c.restore();c.strokeStyle=c.fillStyle;c.lineWidth=2.5;c.beginPath();c.moveTo(x-(w-48)/9,110-samples[i-1]*98/max);c.lineTo(x,y);c.stroke()}c.beginPath();c.arc(x,y,3.5,0,7);c.fill()})}
 $('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');try{localStorage.mode=dark?'dark':'light'}catch{}plot()}
 window.addEventListener('storage',e=>{if(e.key==='mode'){document.documentElement.classList.toggle('dark',e.newValue==='dark');plot()}})
 onresize=plot;plot()
 async function timing(url){let t=performance.now();try{await request(url+(url.includes('?')?'&':'?')+'ns='+Date.now(),true);return Math.round(performance.now()-t)}catch{return null}}
-async function test(){running=true;lock();samples=[];$('test').textContent='测试中…';$('sites').replaceChildren()
-plot();$('avg').textContent=$('jitter').textContent=$('fail').textContent='—';$('count').textContent='0 / 10 次采样';let extra=Promise.all(['Google','GitHub','百度','Bilibili'].map(async(name,i)=>{let b=row('sites',name,'检测中…'),a=[];for(let j=0;j<3;j++){let t=await timing('https://'+['www.google.com','github.com','www.baidu.com','www.bilibili.com'][i]+'/favicon.ico');if(t!==null)a.push(t)}a.sort((x,y)=>x-y);b.textContent=a.length?Math.round((a[Math.floor(a.length/2)]+a[Math.ceil(a.length/2)-1])/2)+' ms · '+a.length+'/3':'请求失败'}))
-for(let i=0;i<10;i++){samples.push(await timing('https://speed.cloudflare.com/__down?bytes=0'));let a=samples.filter(x=>x!=null),n=a.length;$('avg').textContent=n?Math.round(a.reduce((x,y)=>x+y)/n)+' ms':'—';$('jitter').textContent=n>1?Math.round(a.slice(1).reduce((s,x,j)=>s+Math.abs(x-a[j]),0)/(n-1))+' ms':'—';$('fail').textContent=(samples.length-n)+' 次';$('count').textContent=samples.length+' / 10 次采样';for(let id of ['avg','jitter','fail']){let e=$(id),[v,u]=e.textContent.split(' ');if(u)e.innerHTML=v+' <em>'+u+'</em>'}plot();await new Promise(r=>setTimeout(r,250))}await extra;running=false;$('test').textContent='重新测试';lock()}
+const probes=[
+ {name:'Cloudflare',url:'https://speed.cloudflare.com/__down?bytes=0',method:'GET'},
+ {name:'本站 GitHub Pages',url:new URL('./index.html',location.href).href,method:'HEAD'}
+]
+async function probe(target){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000)
+ const url=new URL(target.url)
+ url.searchParams.set('ns',Date.now())
+ const start=performance.now()
+ try{
+  const res=await fetch(url,{method:target.method,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal})
+  return res.ok?{ms:Math.round(performance.now()-start)}:{error:'HTTP '+res.status}
+ }catch{
+  return {error:ctrl.signal.aborted?'超时（8 秒）':navigator.onLine?'连接失败或被浏览器拦截':'设备离线'}
+ }finally{clearTimeout(timer)}
+}
+function renderSamples(){
+ let a=samples.filter(x=>x!=null),n=a.length;$('avg').textContent=n?Math.round(a.reduce((x,y)=>x+y)/n)+' ms':'—';$('jitter').textContent=n>1?Math.round(a.slice(1).reduce((s,x,j)=>s+Math.abs(x-a[j]),0)/(n-1))+' ms':'—';$('fail').textContent=(samples.length-n)+' 次';$('count').textContent=samples.length+' / 10 次采样';for(let id of ['avg','jitter','fail']){let e=$(id),[v,u]=e.textContent.split(' ');if(u)e.innerHTML=v+' <em>'+u+'</em>'}plot();
+}
+async function measure(){
+ const notes=[]
+ for(const target of probes){
+  samples=[]
+  $('target').textContent=target.name+' · HTTPS'
+  $('diag').textContent=notes.join('。')
+  let misses=0,lastError=''
+  for(let i=0;i<10;i++){
+   const result=await probe(target)
+   if(result.error){
+    misses++;lastError=result.error
+    if(i===0&&target===probes[0]){
+     notes.push('Cloudflare '+lastError+'，改测本站，统计仅含本站请求')
+     break
+    }
+   }else misses=0
+   samples.push(result.ms??null)
+   renderSamples()
+   if(misses>=3){
+    if(target===probes[0]&&i<9){
+     notes.push('Cloudflare 连续三次失败，改测本站，统计仅含本站请求')
+     $('avg').textContent=$('jitter').textContent=$('fail').textContent='—'
+     $('count').textContent='0 / 10 次采样'
+     samples=[];plot()
+     break
+    }
+    $('diag').textContent=[...notes,'连续三次'+lastError+'，已停止采样。请检查当前连接或切换网络重试。'].join('。')
+    return
+   }
+   if(i===9){
+    $('diag').textContent=[...notes,...(lastError?['最近一次失败原因为'+lastError]:[])].join('。')
+    return
+   }
+   await new Promise(r=>setTimeout(r,250))
+  }
+ }
+}
+async function test(){
+ if(running)return
+ running=true;lock();samples=[];$('test').textContent='测试中…';$('sites').replaceChildren()
+ $('avg').textContent=$('jitter').textContent=$('fail').textContent='—'
+ $('count').textContent='0 / 10 次采样';plot()
+ try{
+ let extra=Promise.all(['Google','GitHub','百度','Bilibili'].map(async(name,i)=>{let b=row('sites',name,'检测中…'),a=[];for(let j=0;j<3;j++){let t=await timing('https://'+['www.google.com','github.com','www.baidu.com','www.bilibili.com'][i]+'/favicon.ico');if(t!==null)a.push(t)}a.sort((x,y)=>x-y);b.textContent=a.length?Math.round((a[Math.floor(a.length/2)]+a[Math.ceil(a.length/2)-1])/2)+' ms · '+a.length+'/3':'请求失败'}))
+
+ await Promise.all([extra,measure()])
+ }catch{$('diag').textContent='检测未完成，请刷新页面重试。'}
+ finally{running=false;$('test').textContent='重新测试';lock();plot()}
+}
 $('test').onclick=test;$('refresh').onclick=()=>{tab(0);lookup();test()}
 function tab(i){document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));$('hero').hidden=$('risk').hidden=i!==0;$('panels').hidden=i===2;$('panels').style.gridTemplateColumns=i===1?'1fr':'';$('more').hidden=i!==1;$('records').hidden=i!==2;historyView();plot();motion()}
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>tab(i))
